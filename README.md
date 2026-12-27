@@ -1,51 +1,49 @@
-# 两排格点确定的圆数 | OEIS A384700
+# Circles determined by a two-row grid | OEIS A384700
 
-[原题](https://oeis.org/A384700) 由 Scott R. Shannon 和 N. J. A. Sloane 收录。这里形式化原题的两排等距、上下对齐的格点，列编号取 0 到 n−1。任意点列的极值推广不在本工程的证明范围内。
+English · [简体中文](README.zh-CN.md)
 
-## 复查
+This Lean 4 project proves the conjectured formula in [OEIS A384700](https://oeis.org/A384700), contributed by Scott R. Shannon and N. J. A. Sloane. The sequence counts distinct circles through non-collinear triples of vertices of a 2 × n grid. The two rows are aligned, with columns numbered from 0 to n − 1.
 
-本证明在 OpenAI Codex 的协助下完成。主定理是 [`GridCircles.a384700_geometric`](A384700.lean#L468)。
+The main theorem, [`GridCircles.a384700_geometric`](A384700.lean#L468), proves that the set of circles is finite and that its cardinality a(n) satisfies
 
-需要 Git 和装有 Lake 的 Lean 4 环境。使用 elan 时，工程内的 lean-toolchain 会指定 Lean 4.19.0。Mathlib 固定到 v4.19.0。初次运行需要联网获取依赖。
+$$
+4a(n) + n^2 + 4n = 2n^3 + 3(n \\bmod 2).
+$$
 
-在 GridCircles 目录中运行以下命令。
+The theorem holds for every natural number n, including the empty grid. The even and odd corollaries give the two closed forms in the OEIS entry. The proof was developed with assistance from OpenAI Codex.
+
+## Verify the proof
+
+Install Git and Lean with Lake. The project pins Lean 4.19.0 and Mathlib v4.19.0. The first run needs network access to fetch dependencies. Run these commands from the repository root.
 
 ```sh
 lake exe cache get
 lake env lean --trust=0 -DautoImplicit=false -DwarningAsError=true A384700.lean
 ```
 
-第二条命令直接检查源文件。预期的五行公理检查结果保存在 axioms.txt。若已在相同版本的 Mathlib 工程中，只需复制 A384700.lean 并执行第二条命令。
+The second command checks the source directly. Its five axiom reports should match [`axioms.txt`](axioms.txt) and list only `propext`, `Classical.choice`, and `Quot.sound`. In an existing project using the same Lean and Mathlib versions, copy `A384700.lean` into that project and run the second command there.
 
-若想从另一个文件导入证明，继续运行以下命令。
+To verify that the result can also be imported from another module, run
 
 ```sh
 lake build A384700
 lake env lean Audit.lean
 ```
 
-Audit.lean 检查定理类型，并由通式推导 n = 1、2、5、50 时的数值。它不参与主证明。
+[`Audit.lean`](Audit.lean) checks the theorem statements and derives the values for n = 1, 2, 5, and 50 from the formula.
 
-## 读证明
+## Read the proof
 
-所有声明位于 GridCircles 命名空间。
+All declarations are in the `GridCircles` namespace.
 
-| 声明 | 数学含义 |
-|---|---|
-| Circle、On | 用实数圆心和半径平方表示圆，直接写出格点所在的圆方程 |
-| Triple、Determined | 一排取两个不同点，另一排取一个点，覆盖所有不共线三点组 |
-| unique_circle | 每个这样的三点组都恰好确定一个圆 |
-| throughThree、throughThree_eq | 直接数覆盖至少三个格点且半径平方为正的圆，证明该定义与三点组定义等价 |
-| key_eq | 同一行两点给出相同的截距参数，当且仅当横坐标相同或两者之和等于 s |
-| card_singles、card_doubles | 固定圆心横坐标 s/2，至少命中一点的截距参数有 n−r 个，命中两点的有 r 个 |
-| card_sections | 对上下两排取并集并扣掉交集，得到该轴上的圆数 2nr−3r² |
-| circles_eq、decode_injective | 有限编码既覆盖所有合格的圆，又无重复 |
-| first_moment、second_moment | 通过反射对称和归纳计算 r 与 r² 的总和 |
-| a384700_geometric | 圆集有限，并满足 4a(n) + n² + 4n = 2n³ + 3(n mod 2) |
-| a384700_even、a384700_odd | 原题对应的两个实数闭式 |
-
-主定理对所有自然数 n 成立，包括空网格。分母已清掉，整数等式没有自然数截断减法。奇偶推论使用实数除法。
-
-## 检查范围
-
-本次使用同版本的本地 Mathlib 缓存检查源码，也从独立模块导入了编译结果。完整证明的公理检查仅列出 propext、Classical.choice 和 Quot.sound。形式化可以核验给定命题的推导，无法确定证明的首创性。
+| Declaration | Role in the proof |
+| --- | --- |
+| `Circle`, `On` | Represent a circle by its real center and squared radius, and express point incidence. |
+| `Triple`, `Determined`, `unique_circle` | Cover both orientations of a non-collinear triple and show that each triple determines a unique circle. |
+| `throughThree`, `throughThree_eq` | Count positive-radius circles containing at least three grid points and identify them with the circles determined by triples. |
+| `key_eq` | For a center with horizontal coordinate s/2, two columns give the same row parameter exactly when they coincide or sum to s. |
+| `card_singles`, `card_doubles` | If r column pairs sum to s, then n − r row parameters meet at least one grid point and r meet two. |
+| `card_sections` | Count the union of the cases with two hits in the lower row or two hits in the upper row. The result for that axis is 2nr − 3r². |
+| `circles_eq`, `decode_injective` | Show that the finite set of codes covers every circle exactly once. |
+| `first_moment`, `second_moment` | Evaluate the sums of r and r² over all axes by reflection and induction. |
+| `a384700_geometric`, `a384700_even`, `a384700_odd` | Establish finiteness and the counting identity, then derive the two closed forms. |
