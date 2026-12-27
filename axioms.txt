@@ -1,0 +1,5 @@
+'GridCircles.unique_circle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GridCircles.a384700' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GridCircles.a384700_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GridCircles.a384700_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GridCircles.a384700_geometric' depends on axioms: [propext, Classical.choice, Quot.sound]
